@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LINUS • Mağaza</title>
+<style>
+  :root{
+    --bg:#0f0a1a;
+    --bg-soft:#170e26;
+    --card:#201233;
+    --accent:#7d3cff; /* ana mor */
+    --accent-soft:#bda2ff;
+    --text:#f6efff;
+    --muted:#cbb8ff;
+    --outline:#5d36a6;
+    --danger:#ff527d;
+    --success:#22d79a;
+  }
+  body.light{
+    --bg:#ffffff;
+    --bg-soft:#f7f7ff;
+    --card:#ffffff;
+    --accent:#7d3cff;
+    --accent-soft:#9f84ff;
+    --text:#1b102b;
+    --muted:#3b2e55;
+    --outline:#e7e1ff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    background: linear-gradient(180deg,var(--bg) 0%, var(--bg-soft) 100%);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  a{color:var(--accent)}
+  /* Top bar */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:saturate(140%) blur(10px);
+    background: color-mix(in oklab, var(--bg) 70%, transparent);
+    border-bottom:1px solid var(--outline);
+  }
+  .top{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .brand{font-weight:900;letter-spacing:.6px;background:linear-gradient(90deg,var(--accent),var(--accent-soft));-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
+  .nav{margin-left:8px;display:flex;gap:8px;flex:1}
+  .btn{
+    border:1px solid var(--outline);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--card) 94%, black 0%), var(--card));
+    padding:10px 14px;border-radius:14px;color:var(--text);
+    cursor:pointer;transition:transform .12s ease, background .12s ease, color .12s ease, box-shadow .12s ease;
+    font-weight:700;
+  }
+  .btn:hover{color:#fff;background:#ffffff22;transform:scale(1.05);box-shadow:0 0 0 2px color-mix(in oklab, var(--accent) 40%, transparent)}
+  .btn.primary{border-color:color-mix(in oklab, var(--accent) 40%, var(--outline))}
+  .btn.danger{border-color: color-mix(in oklab, var(--danger) 35%, var(--outline))}
+  .btn.success{border-color: color-mix(in oklab, var(--success) 35%, var(--outline))}
+  .spacer{flex:1}
+  .level-pill{padding:8px 10px;border-radius:999px;border:1px solid var(--outline);font-weight:800;font-size:13px;background:color-mix(in oklab, var(--card) 86%, transparent)}
+  .logout{border-radius:999px;background: color-mix(in oklab, var(--accent) 25%, #fff);border-color: color-mix(in oklab, var(--accent) 50%, var(--outline))}
+  .logout:hover{background: color-mix(in oklab, var(--accent) 35%, #fff);color:#000}
+  .round-moon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--outline);background: radial-gradient(circle at 30% 35%, #fff8, transparent 60%), linear-gradient(180deg,#fff2,#0000);cursor:pointer;font-size:18px;transition:transform .12s ease, background .12s}
+  .round-moon:hover{transform:scale(1.08);background:#fff3}
+  main{max-width:1100px;margin:18px auto;padding:0 16px;position:relative;z-index:1}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background: linear-gradient(180deg, color-mix(in oklab, var(--card) 96%, transparent), var(--card));border:1px solid var(--outline);border-radius:16px;padding:12px;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-1px)}
+  .product img{width:100%;height:170px;object-fit:cover;border-radius:12px;border:1px solid var(--outline)}
+  .product h3{margin:10px 0 4px;font-size:18px}
+  .muted{color:var(--muted);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .row.push{justify-content:space-between}
+  .pill{border:1px solid var(--outline);border-radius:999px;padding:6px 10px;font-size:12px}
+  /* login */
+  .center{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login{width:min(520px,95vw);background:linear-gradient(180deg,var(--card),color-mix(in oklab,var(--card) 85%,transparent));border:1px solid var(--outline);border-radius:18px;padding:20px 18px;position:relative}
+  .login h1{margin:4px 0 8px}
+  .field{display:grid;gap:6px;margin:10px 0}
+  .field input, .field select, .field textarea{padding:12px;border-radius:12px;border:1px solid var(--outline);background:color-mix(in oklab,var(--bg) 86%, #fff0);color:var(--text)}
+  label{font-weight:700}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tab{cursor:pointer}
+  .tab.active{background: color-mix(in oklab, var(--accent) 25%, #fff); color:#000}
+  .banner{position:fixed;right:14px;bottom:14px;z-index:60;border:1px solid var(--outline);border-radius:12px;padding:10px 12px;background: linear-gradient(180deg, color-mix(in oklab, var(--card) 88%, transparent), var(--card));font-weight:900;letter-spacing:.6px}
+  .particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake, .ell{position:absolute;opacity:.85;user-select:none}
+  .msg{border:1px solid var(--outline);border-radius:14px;padding:10px;margin:8px 0;background:color-mix(in oklab, var(--card) 85%, transparent)}
+  .msg .meta{font-size:12px;color:var(--muted)}
+  .mask{filter:blur(4px);user-select:none}
+  .eye{cursor:pointer;margin-left:8px}
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  th, td{padding:10px;border-bottom:1px solid var(--outline);text-align:left}
+  tr:hover td{background:color-mix(in oklab, var(--card) 86%, transparent)}
+  .toolbar{display:flex;gap:8px;align-items:center}
+  .ordersBtn{order:2}
+  .cartBtn{order:3}
+  .logout{order:4}
+  .level-pill{order:1}
+  @media (max-width:680px){ .toolbar{flex-wrap:wrap} }
+  /* Giriş yapılmadan gizlenecekler */
+  .hide-logged-out{display:none}
+</style>
+</head>
+<body>
+<div id="particles" class="particles"></div>
+<header>
+  <div class="top">
+    <div class="brand">LINUS</div>
+    <nav class="nav hide-logged-out" id="mainNav">
+      <button class="btn tab" data-tab="products">Ürünler</button>
+      <button class="btn tab" data-tab="support">Destek & İletişim</button>
+      <button class="btn tab" data-tab="admin" id="adminTab" style="display:none">Admin Panel</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="toolbar row hide-logged-out" id="toolbar">
+      <div class="level-pill" id="levelPill">Seviye: -</div>
+      <button class="btn ordersBtn tab" data-tab="orders" id="ordersBtn" title="Siparişlerim">Siparişlerim</button>
+      <button class="btn cartBtn tab" data-tab="cart" title="Sepetim">Sepetim</button>
+      <button class="btn logout" id="logoutBtn">Çıkış</button>
+    </div>
+    <!-- Ay ikonu her zaman görünür -->
+    <button class="round-moon" id="themeBtn" title="Tema / Parçacık değiştir">🌙</button>
+  </div>
+</header>
+
+<main id="app" style="display:none">
+  <section id="productsView">
+    <div class="row push" style="margin:6px 0 12px">
+      <h2>Mağaza</h2>
+      <div class="row">
+        <span class="pill" id="balanceText">Bakiye: 0₺</span>
+      </div>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </section>
+
+  <section id="cartView" style="display:none">
+    <h2>Sepetim</h2>
+    <div id="cartList"></div>
+    <div class="row push" style="margin-top:10px">
+      <div class="pill" id="cartTotal">Toplam: 0₺</div>
+      <button class="btn success" id="buyBtn">Satın Al</button>
+    </div>
+  </section>
+
+  <section id="ordersView" style="display:none">
+    <h2>Siparişlerim</h2>
+    <div id="ordersList"></div>
+  </section>
+
+  <section id="supportView" style="display:none">
+    <h2>Destek & İletişim</h2>
+    <div class="card">
+      <div class="field"><label>Konu</label><input id="supTitle" placeholder="Kısa başlık"></div>
+      <div class="field"><label>Mesaj</label><textarea id="supBody" rows="4" placeholder="Sorununuzu yazın"></textarea></div>
+      <button class="btn primary" id="supSend">Gönder</button>
+    </div>
+    <div id="myTickets" style="margin-top:12px"></div>
+  </section>
+
+  <section id="adminView" style="display:none">
+    <h2>Admin Paneli</h2>
+    <div class="tabs">
+      <button class="btn tab small" data-admin="products">Ürünler</button>
+      <button class="btn tab small" data-admin="users">Kullanıcılar</button>
+      <button class="btn tab small" data-admin="tickets">Destek</button>
+      <button class="btn tab small" data-admin="notifs">Bildirimler</button>
+    </div>
+
+    <div id="adminProducts" class="card">
+      <h3>Ürün Ekle</h3>
+      <div class="grid">
+        <div class="field"><label>Ürün Adı</label><input id="ap_name"></div>
+        <div class="field"><label>Fiyat (₺)</label><input id="ap_price" type="number" step="0.01"></div>
+        <div class="field"><label>Stok</label><input id="ap_stock" type="number" step="1"></div>
+        <div class="field"><label>Görsel</label><input id="ap_img" type="file" accept="image/*"></div>
+        <div class="field"><label>Kod Havuzu (satır satır)</label><textarea id="ap_codes" rows="4" placeholder="Her satıra bir kod"></textarea></div>
+      </div>
+      <button class="btn success" id="ap_add">Ekle</button>
+      <div style="margin-top:12px">
+        <h3>Mevcut Ürünler</h3>
+        <div id="ap_list"></div>
+      </div>
+    </div>
+
+    <div id="adminUsers" class="card" style="display:none">
+      <h3>Kullanıcı Yönetimi</h3>
+      <div id="au_table"></div>
+    </div>
+
+    <div id="adminTickets" class="card" style="display:none">
+      <h3>Destek Talepleri</h3>
+      <div id="at_list"></div>
+    </div>
+
+    <div id="adminNotifs" class="card" style="display:none">
+      <h3>Bildirimler</h3>
+      <div id="an_list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Login / Register -->
+<div id="auth" class="center">
+  <div class="login">
+    <h1>LINUS Giriş</h1>
+    <div class="tabs">
+      <button class="btn tab active" data-auth="login">Giriş</button>
+      <button class="btn tab" data-auth="register">Kayıt Ol</button>
+    </div>
+    <div id="loginForm">
+      <div class="field"><label>Kullanıcı Adı</label><input id="lg_user" autocomplete="username"></div>
+      <div class="field"><label>Şifre</label><input id="lg_pass" type="password" autocomplete="current-password"></div>
+      <div class="row" style="margin:6px 0 10px">
+        <input id="rememberMe" type="checkbox" style="margin-right:8px"><label for="rememberMe">Beni hatırla</label>
+      </div>
+      <button class="btn primary" id="lg_btn">Giriş Yap</button>
+    </div>
+    <div id="registerForm" style="display:none">
+      <div class="field"><label>Kullanıcı Adı</label><input id="rg_user"></div>
+      <div class="field"><label>Şifre</label><input id="rg_pass" type="password"></div>
+      <button class="btn success" id="rg_btn">Kayıt Ol</button>
+    </div>
+  </div>
+</div>
+
+<div class="banner">ardaawsl</div>
+
+<script>
+/* ------------------ Storage Helpers ------------------ */
+const DBKEY='linusDB_v6';
+const SESS='linusSession';
+const NOTIFS='linusNotifs';
+function loadDB(){
+  let d=localStorage.getItem(DBKEY);
+  if(!d){
+    const init={
+      users:[
+        {username:'admin',pass:'admin123',level:3,balance:100000},
+        {username:'ardaawsl',pass:'ardaawsl',level:3,balance:100000}
+      ],
+      products:[],
+      tickets:[],
+      orders:[]
+    };
+    localStorage.setItem(DBKEY, JSON.stringify(init));
+    return init;
+  }
+  return JSON.parse(d);
+}
+function saveDB(db){ localStorage.setItem(DBKEY, JSON.stringify(db));}
+function pushNotif(text){ 
+  const arr=JSON.parse(localStorage.getItem(NOTIFS)||'[]');
+  arr.unshift({text,at:Date.now()});
+  localStorage.setItem(NOTIFS, JSON.stringify(arr));
+}
+function getNotifs(){ return JSON.parse(localStorage.getItem(NOTIFS)||'[]');}
+
+/* ------------------ Auth ------------------ */
+let db=loadDB();
+let currentUser=null;
+const authEl=document.getElementById('auth');
+const appEl=document.getElementById('app');
+const mainNav=document.getElementById('mainNav');
+const toolbar=document.getElementById('toolbar');
+
+function setLoggedOutHeader(){
+  // Giriş yokken nav & toolbar gizli olsun
+  mainNav.classList.add('hide-logged-out');
+  toolbar.classList.add('hide-logged-out');
+}
+function setLoggedInHeader(){
+  mainNav.classList.remove('hide-logged-out');
+  toolbar.classList.remove('hide-logged-out');
+}
+
+// Remember Me
+(function(){
+  const s=JSON.parse(localStorage.getItem(SESS)||'null');
+  if(s && s.username){
+    const u=db.users.find(x=>x.username===s.username && x.pass===s.pass);
+    if(u){ currentUser=u; showApp(); return; }
+  }
+  // Giriş yoksa yalnızca ay ikonu + auth görünsün
+  setLoggedOutHeader();
+})();
+
+document.querySelectorAll('[data-auth]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-auth]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode=btn.getAttribute('data-auth');
+    document.getElementById('loginForm').style.display = mode==='login'?'block':'none';
+    document.getElementById('registerForm').style.display = mode==='register'?'block':'none';
+  });
+});
+
+document.getElementById('lg_btn').addEventListener('click',()=>{
+  const u=document.getElementById('lg_user').value.trim();
+  const p=document.getElementById('lg_pass').value;
+  const found=db.users.find(x=>x.username===u && x.pass===p);
+  if(!found){ alert('Hatalı kullanıcı adı veya şifre'); return;}
+  currentUser=found;
+  if(document.getElementById('rememberMe').checked){
+    localStorage.setItem(SESS, JSON.stringify({username:u, pass:p}));
+  }else{
+    localStorage.removeItem(SESS);
+  }
+  showApp();
+});
+
+document.getElementById('rg_btn').addEventListener('click',()=>{
+  const u=document.getElementById('rg_user').value.trim();
+  const p=document.getElementById('rg_pass').value;
+  if(!u || !p){ alert('Lütfen alanları doldurun'); return;}
+  if(db.users.some(x=>x.username===u)){ alert('Bu kullanıcı zaten var'); return;}
+  db.users.push({username:u, pass:p, level:1, balance:0});
+  saveDB(db);
+  alert('Kayıt tamam. Giriş yapabilirsiniz.');
+});
+
+document.getElementById('logoutBtn').addEventListener('click',()=>{
+  currentUser=null;
+  localStorage.removeItem(SESS);
+  appEl.style.display='none';
+  authEl.style.display='grid';
+  setLoggedOutHeader();
+});
+
+function showApp(){
+  authEl.style.display='none';
+  appEl.style.display='block';
+  setLoggedInHeader();
+  renderTop();
+  switchTab('products'); // default
+  renderProducts();
+  renderCart();
+  renderOrders();
+  renderSupport();
+  renderAdmin();
+}
+
+/* ------------------ Tabs ------------------ */
+function switchTab(name){
+  document.getElementById('productsView').style.display = name==='products'?'block':'none';
+  document.getElementById('supportView').style.display = name==='support'?'block':'none';
+  document.getElementById('adminView').style.display = name==='admin'?'block':'none';
+  document.getElementById('cartView').style.display = name==='cart'?'block':'none';
+  document.getElementById('ordersView').style.display = name==='orders'?'block':'none';
+  document.querySelectorAll('.tab').forEach(b=>{ if(b.dataset.tab){ b.classList.toggle('active', b.dataset.tab===name);} });
+}
+document.querySelectorAll('.tab').forEach(b=>{ if(b.dataset.tab){ b.addEventListener('click',()=>switchTab(b.dataset.tab)); } });
+
+/* ------------------ Products & Cart ------------------ */
+let cart=[];
+
+function renderProducts(){
+  const grid=document.getElementById('productGrid');
+  grid.innerHTML='';
+  db.products.forEach((p,idx)=>{
+    const el=document.createElement('div');
+    el.className='card product';
+    el.innerHTML=`
+      <img src="${p.img||''}" alt="">
+      <h3>${p.name}</h3>
+      <div class="muted">${p.price.toFixed(2)} ₺ • Stok: ${p.stock}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" data-add="${idx}">Sepete Ekle</button>
+      </div>`;
+    grid.appendChild(el);
+  });
+  grid.querySelectorAll('[data-add]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const i=Number(btn.dataset.add);
+      const p=db.products[i];
+      if(p.stock<=0){ alert('Stok yok'); return;}
+      cart.push({pid:p.id,name:p.name,price:p.price});
+      renderCart();
+      switchTab('cart');
+    });
+  });
+  document.getElementById('balanceText').textContent = 'Bakiye: ' + (currentUser?.balance||0) + '₺';
+}
+
+function renderCart(){
+  const list=document.getElementById('cartList');
+  list.innerHTML='';
+  if(cart.length===0){ list.innerHTML='<div class="muted">Sepet boş</div>'; }
+  cart.forEach((item,i)=>{
+    const row=document.createElement('div');
+    row.className='row push card';
+    row.innerHTML=`
+      <div>${item.name} <span class="muted">• ${item.price.toFixed(2)}₺</span></div>
+      <button class="btn danger" data-del="${i}">Sil</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click',()=>{ const i=Number(b.dataset.del); cart.splice(i,1); renderCart(); });
+  });
+  const total=cart.reduce((a,b)=>a+b.price,0);
+  document.getElementById('cartTotal').textContent='Toplam: '+total.toFixed(2)+'₺';
+}
+document.getElementById('buyBtn').addEventListener('click',()=>{
+  if(cart.length===0){ alert('Sepet boş'); return;}
+  const total=cart.reduce((a,b)=>a+b.price,0);
+  const u=db.users.find(x=>x.username===currentUser.username);
+  if(u.balance<total){ alert('Yetersiz bakiye'); return;}
+  for(const it of cart){
+    const p=db.products.find(x=>x.id===it.pid);
+    if(!p || p.stock<=0){ alert('Stok yetersiz: '+(p?.name||'Ürün')); return;}
+  }
+  u.balance -= total;
+  const orderItems = cart.map(it=>{
+    const p=db.products.find(x=>x.id===it.pid);
+    p.stock -= 1;
+    let code=null;
+    if(p.codes && p.codes.length>0){ code = p.codes.shift(); }
+    return {pid:p.id, name:p.name, price:p.price, code:code};
+  });
+  const order={id: 'ORD'+Date.now(), owner:u.username, items:orderItems, total, at:Date.now()};
+  db.orders.unshift(order);
+  saveDB(db);
+  pushNotif(`Satın alma: ${u.username} ${order.items.length} ürün • ${total.toFixed(2)}₺`);
+  cart=[];
+  renderProducts(); renderCart(); renderOrders(); renderAdmin();
+  alert('Satın alma başarılı! Siparişlerim bölümünden kod(lar)ı görebilirsiniz.');
+});
+
+/* ------------------ Orders ------------------ */
+function renderOrders(){
+  const wrap=document.getElementById('ordersList');
+  wrap.innerHTML='';
+  const mine=db.orders.filter(o=>o.owner===currentUser.username);
+  if(mine.length===0){ wrap.innerHTML='<div class="muted">Sipariş yok</div>'; return;}
+  mine.forEach(o=>{
+    const card=document.createElement('div'); card.className='card';
+    let itemsHTML='';
+    o.items.forEach((it,ix)=>{
+      const codeTxt = it.code ? `<span class="codeTxt mask" id="code-${o.id}-${ix}">${it.code}</span> <span class="eye" data-eye="${o.id}-${ix}">👁</span>`
+                               : `<span class="muted">Kod bekleniyor (admin ekleyecek)</span>`;
+      itemsHTML += `<div class="row push" style="margin:6px 0"><div>${it.name} <span class="muted">• ${it.price.toFixed(2)}₺</span></div><div>${codeTxt}</div></div>`;
+    });
+    card.innerHTML=`<div class="row push"><div><b>${o.id}</b></div><div class="muted">${new Date(o.at).toLocaleString()}</div></div>${itemsHTML}`;
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('[data-eye]').forEach(e=>{
+    e.addEventListener('click',()=>{
+      const id=e.getAttribute('data-eye');
+      const span=document.getElementById('code-'+id);
+      if(!span) return;
+      span.classList.toggle('mask');
+    });
+  });
+}
+
+/* ------------------ Support ------------------ */
+document.getElementById('supSend').addEventListener('click',()=>{
+  const title=document.getElementById('supTitle').value.trim();
+  const body=document.getElementById('supBody').value.trim();
+  if(!title||!body){ alert('Lütfen konu ve mesajı doldurun'); return;}
+  const t={id:'T'+Date.now(), owner:currentUser.username, title, body, replies:[]};
+  db.tickets.unshift(t); saveDB(db);
+  renderSupport(); renderAdmin();
+  alert('Talebiniz alındı.');
+  document.getElementById('supTitle').value='';document.getElementById('supBody').value='';
+});
+function renderSupport(){
+  const wrap=document.getElementById('myTickets');
+  wrap.innerHTML='<h3>Destek Taleplerim</h3>';
+  const my=db.tickets.filter(t=>t.owner===currentUser.username || currentUser.level>=2);
+  if(my.length===0){ wrap.innerHTML+='<div class="muted">Henüz talep yok</div>'; return;}
+  my.forEach(t=>{
+    const card=document.createElement('div'); card.className='card';
+    let replies='';
+    t.replies.forEach(r=>{ replies += `<div class="msg"><div>${r.text}</div><div class="meta">Yanıtlayan: ${r.by} • ${new Date(r.at).toLocaleString()}</div></div>`; });
+    let replyBox = '';
+    if(currentUser.level>=2){
+      replyBox = `<div class="row" style="margin-top:8px"><input data-rinp="${t.id}" placeholder="Yanıt yaz..." style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--outline);background:transparent;color:var(--text)"><button class="btn" data-rbtn="${t.id}">Gönder</button></div>`;
+    }
+    card.innerHTML = `<div class="row push"><div><b>${t.title}</b> <span class="muted">• ${t.owner}</span></div><div class="muted">${new Date(t.id.slice(1)*1).toLocaleString()}</div></div><div class="msg">${t.body}</div>${replies}${replyBox}`;
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('[data-rbtn]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.getAttribute('data-rbtn');
+      const inp=wrap.querySelector('[data-rinp="'+id+'"]');
+      const text=inp.value.trim(); if(!text) return;
+      const t=db.tickets.find(x=>x.id===id); if(!t) return;
+      t.replies.push({by:currentUser.username, text, at:Date.now()});
+      saveDB(db); renderSupport();
+    });
+  });
+}
+
+/* ------------------ Admin Panel ------------------ */
+function renderAdmin(){
+  const isAdmin = currentUser.level===3;
+  document.getElementById('adminTab').style.display = isAdmin ? 'inline-block':'none';
+  // products list
+  const list=document.getElementById('ap_list'); list.innerHTML='';
+  db.products.forEach((p)=>{
+    const codesLeft = (p.codes||[]).length;
+    const el=document.createElement('div'); el.className='card';
+    el.innerHTML=`
+      <div class="row push">
+        <div class="row" style="gap:12px">
+          <img src="${p.img||''}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--outline)">
+          <div><div><b>${p.name}</b></div><div class="muted">${p.price.toFixed(2)}₺ • Stok: ${p.stock} • Kod: ${codesLeft}</div></div>
+        </div>
+        <div class="row">
+          <button class="btn" data-addcode="${p.id}">Koda Ekle</button>
+          <button class="btn" data-delp="${p.id}">Sil</button>
+        </div>
+      </div>`;
+    list.appendChild(el);
+  });
+  list.querySelectorAll('[data-delp]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const id=b.getAttribute('data-delp');
+      db.products = db.products.filter(x=>x.id!==id);
+      saveDB(db); renderProducts(); renderAdmin();
+    });
+  });
+  list.querySelectorAll('[data-addcode]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const id=b.getAttribute('data-addcode');
+      const codes=prompt('Yeni kodları satır satır girin:');
+      if(codes){
+        const p=db.products.find(x=>x.id===id);
+        p.codes = (p.codes||[]).concat(codes.split('\n').map(s=>s.trim()).filter(Boolean));
+        saveDB(db); renderAdmin(); alert('Kodlar eklendi');
+      }
+    });
+  });
+
+  // Users table
+  const ut=document.getElementById('au_table');
+  const rows=db.users.map(u=>`
+    <tr>
+      <td><b>${u.username}</b></td>
+      <td>Seviye: 
+        <select data-lvl="${u.username}">
+          <option value="1" ${u.level===1?'selected':''}>1</option>
+          <option value="2" ${u.level===2?'selected':''}>2</option>
+          <option value="3" ${u.level===3?'selected':''}>3 (Admin)</option>
+        </select>
+      </td>
+      <td>Bakiye: <input type="number" step="1" min="0" value="${u.balance||0}" data-bal="${u.username}" style="width:120px"></td>
+      <td>Şifre: <input type="text" value="${u.pass}" data-pass="${u.username}" style="width:140px"></td>
+    </tr>`).join('');
+  ut.innerHTML = `
+    <table>
+      <thead><tr><th>Kullanıcı</th><th>Seviye</th><th>Bakiye</th><th>Şifre</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="row">
+      <input placeholder="Yeni admin kullanıcı adı" id="newAdminUser" style="padding:10px;border-radius:10px;border:1px solid var(--outline);background:transparent;color:var(--text)">
+      <input placeholder="Şifre" id="newAdminPass" style="padding:10px;border-radius:10px;border:1px solid var(--outline);background:transparent;color:var(--text)">
+      <button class="btn success" id="createAdmin">Admin Oluştur</button>
+    </div>
+    <div class="muted" style="margin-top:6px">Not: Yalnızca mevcut admin bu ekrandan seviye 2/3 atayabilir.</div>`;
+  ut.querySelectorAll('select[data-lvl]').forEach(s=>{
+    s.addEventListener('change',()=>{
+      const u=db.users.find(x=>x.username===s.getAttribute('data-lvl'));
+      u.level=Number(s.value);
+      saveDB(db); renderTop(); renderSupport(); renderAdmin();
+    });
+  });
+  ut.querySelectorAll('input[data-bal]').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      const u=db.users.find(x=>x.username===inp.getAttribute('data-bal'));
+      u.balance=Number(inp.value);
+      saveDB(db); renderProducts();
+    });
+  });
+  ut.querySelectorAll('input[data-pass]').forEach(inp=>{
+    inp.addEventListener('change',()=>{
+      const u=db.users.find(x=>x.username===inp.getAttribute('data-pass'));
+      u.pass=inp.value; saveDB(db);
+      if(currentUser.username===u.username){ localStorage.setItem(SESS, JSON.stringify({username:u.username, pass:u.pass})); }
+    });
+  });
+  ut.querySelector('#createAdmin').addEventListener('click',()=>{
+    const user=ut.querySelector('#newAdminUser').value.trim();
+    const pass=ut.querySelector('#newAdminPass').value.trim();
+    if(!user || !pass){ alert('Kullanıcı & şifre girin'); return;}
+    if(db.users.some(x=>x.username===user)){ alert('Bu kullanıcı zaten var'); return;}
+    db.users.push({username:user, pass:pass, level:3, balance:0});
+    saveDB(db); renderAdmin();
+    alert('Yeni admin oluşturuldu.');
+  });
+
+  // Tickets (admin görünümü)
+  const at=document.getElementById('at_list'); at.innerHTML='';
+  db.tickets.forEach(t=>{
+    const card=document.createElement('div'); card.className='card';
+    let replies='';
+    t.replies.forEach(r=>{ replies += `<div class="msg"><div>${r.text}</div><div class="meta">Yanıtlayan: ${r.by} • ${new Date(r.at).toLocaleString()}</div></div>`; });
+    card.innerHTML=`
+      <div class="row push"><div><b>${t.title}</b> <span class="muted">• ${t.owner}</span></div><div class="muted">${new Date(t.id.slice(1)*1).toLocaleString()}</div></div>
+      <div class="msg">${t.body}</div>
+      ${replies}
+      <div class="row" style="margin-top:8px">
+        <input data-atrinp="${t.id}" placeholder="Admin yanıtı..." style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--outline);background:transparent;color:var(--text)">
+        <button class="btn" data-atrbtn="${t.id}">Yanıtla</button>
+      </div>`;
+    at.appendChild(card);
+  });
+  at.querySelectorAll('[data-atrbtn]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.getAttribute('data-atrbtn');
+      const inp=at.querySelector('[data-atrinp="'+id+'"]');
+      const text=inp.value.trim(); if(!text) return;
+      const t=db.tickets.find(x=>x.id===id); if(!t) return;
+      t.replies.push({by:currentUser.username, text, at:Date.now()});
+      saveDB(db); renderAdmin();
+    });
+  });
+
+  // Notifs
+  const an=document.getElementById('adminNotifs');
+  const nl=document.getElementById('an_list');
+  if(currentUser.level===3){ an.style.display='block'; }
+  nl.innerHTML='';
+  const arr=getNotifs();
+  if(arr.length===0){ nl.innerHTML='<div class="muted">Bildirim yok</div>'; }
+  arr.forEach(n=>{
+    const d=document.createElement('div');
+    d.className='msg';
+    d.innerHTML=`${n.text}<div class="meta">${new Date(n.at).toLocaleString()}</div>`;
+    nl.appendChild(d);
+  });
+}
+
+// admin alt sekmeler
+document.querySelectorAll('[data-admin]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-admin]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const pane=btn.getAttribute('data-admin');
+    document.getElementById('adminProducts').style.display = pane==='products'?'block':'none';
+    document.getElementById('adminUsers').style.display = pane==='users'?'block':'none';
+    document.getElementById('adminTickets').style.display = pane==='tickets'?'block':'none';
+    document.getElementById('adminNotifs').style.display = pane==='notifs'?'block':'none';
+  });
+});
+
+// ürün ekleme (dosyadan resim -> dataURL)
+document.getElementById('ap_add').addEventListener('click',async()=>{
+  const name=document.getElementById('ap_name').value.trim();
+  const price=parseFloat(document.getElementById('ap_price').value||'0');
+  const stock=parseInt(document.getElementById('ap_stock').value||'0',10);
+  const file=document.getElementById('ap_img').files[0];
+  const codesText=document.getElementById('ap_codes').value;
+  if(!name || !price){ alert('Ad ve fiyat gerekli'); return;}
+  let imgData='';
+  if(file){ imgData = await fileToDataURL(file); }
+  const prod={id:'P'+Date.now()+Math.random().toString(36).slice(2,6), name, price, stock, img:imgData, codes: (codesText?codesText.split('\n').map(s=>s.trim()).filter(Boolean):[]) };
+  db.products.unshift(prod);
+  saveDB(db);
+  document.getElementById('ap_name').value='';
+  document.getElementById('ap_price').value='';
+  document.getElementById('ap_stock').value='';
+  document.getElementById('ap_img').value='';
+  document.getElementById('ap_codes').value='';
+  renderProducts(); renderAdmin();
+});
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result); r.onerror=reject; r.readAsDataURL(file);
+  });
+}
+
+/* ------------------ Top bar state ------------------ */
+function renderTop(){
+  document.getElementById('levelPill').textContent='Seviye: '+(currentUser?.level??'-');
+  document.getElementById('adminTab').style.display = currentUser?.level===3 ? 'inline-block':'none';
+}
+
+/* ------------------ Theme & Particles ------------------ */
+let mode='snow'; // snow or L
+function setParticles(){
+  const wrap=document.getElementById('particles');
+  wrap.innerHTML='';
+  const count=40;
+  for(let i=0;i<count;i++){
+    const el=document.createElement('div');
+    el.className=(mode==='snow')?'flake':'ell';
+    el.textContent=(mode==='snow')?'❆':'L';
+    el.style.color = (mode==='snow')?'#fff8':'var(--accent)';
+    const size = mode==='snow' ? (8+Math.random()*10) : (10+Math.random()*16);
+    el.style.fontSize = size+'px';
+    el.style.left = (Math.random()*100)+'%';
+    el.style.top = (-10-Math.random()*40)+'px';
+    const dur = 6 + Math.random()*6;
+    const drift = (Math.random()<.5?'-':'') + (10+Math.random()*30);
+    el.style.transition = `transform ${dur}s linear, top ${dur}s linear`;
+    wrap.appendChild(el);
+    setTimeout(()=>{
+      el.style.top = '110%';
+      el.style.transform = `translateX(${drift}vw)`;
+    }, 30*i);
+  }
+}
+setParticles();
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('light');
+  // alttan üste beyazlaşma efekti
+  const overlay=document.createElement('div');
+  overlay.style.position='fixed';overlay.style.inset='0';overlay.style.zIndex='9999';overlay.style.pointerEvents='none';
+  overlay.style.background='linear-gradient(0deg,#fff,transparent)';
+  overlay.style.opacity='0';overlay.style.transition='opacity .5s ease';
+  document.body.appendChild(overlay);
+  requestAnimationFrame(()=>{overlay.style.opacity='1';});
+  setTimeout(()=>{overlay.remove();},500);
+  // parçacık modu
+  mode = (mode==='snow')?'L':'snow';
+  setParticles();
+});
+
+/* ------------------ Demo ürünleri ------------------ */
+if(db.products.length===0){
+  db.products = [
+    {id:'P1001', name:'Linus Premium', price:199.90, stock:5, img:'', codes:['LPREM-AAA111','LPREM-BBB222']},
+    {id:'P1002', name:'Linus Pro', price:99.90, stock:12, img:'', codes:['LPRO-111AAA','LPRO-222BBB','LPRO-333CCC']}
+  ];
+  saveDB(db);
+}
+</script>
+</body>
+</html>
